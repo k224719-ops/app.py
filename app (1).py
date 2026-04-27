@@ -1,37 +1,44 @@
 # app.py
+import os
+import ast
 
-# Simple vulnerable login system (for testing purposes only)
-
-# Hardcoded credentials (BAD PRACTICE)
-username_db = "admin"
-password_db = "12345"
+# FIX 1: Use environment variables instead of hardcoded strings
+# In a real app, you'd set these in your OS or a .env file
+username_db = os.getenv("APP_USER", "admin")
+password_db = os.getenv("APP_PASS", "secure_default_change_me")
 
 def login():
     print("=== Login System ===")
     user = input("Enter username: ")
     pwd = input("Enter password: ")
 
-    # No hashing, plain text comparison (BAD)
+    # Basic comparison (In production, use password hashing like bcrypt)
     if user == username_db and pwd == password_db:
         print("Login successful!")
     else:
         print("Invalid credentials")
 
 def show_secret():
-    # Hardcoded secret (BAD)
-    secret_key = "MY_SUPER_SECRET_KEY_ABC123"
-    print("Secret Key:", secret_key)
+    # FIX 2: Fetch secrets from environment variables, never hardcode them
+    secret_key = os.getenv("APP_SECRET_KEY", "fallback_secret_for_dev_only")
+    print("Secret Key accessed successfully.") 
 
 def insecure_eval():
-    # Taking user input and directly evaluating it (VERY BAD)
-    data = input("Enter something to evaluate: ")
-    print("Result:", eval(data))
+    # FIX 3: Use ast.literal_eval() instead of eval()
+    # literal_eval only handles strings, numbers, tuples, lists, dicts, booleans, and None.
+    # It cannot execute system commands like eval() can.
+    data = input("Enter a Python literal (e.g., [1, 2, 3]) to parse: ")
+    try:
+        result = ast.literal_eval(data)
+        print("Result:", result)
+    except (ValueError, SyntaxError):
+        print("Error: Invalid or unsafe input.")
 
 def main():
     while True:
         print("\n1. Login")
         print("2. Show Secret")
-        print("3. Run Eval")
+        print("3. Run Safe Eval")
         print("4. Exit")
 
         choice = input("Choose an option: ")
